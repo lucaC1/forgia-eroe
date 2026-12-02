@@ -210,7 +210,7 @@
     }).join('');
 
     var portraitThumb = state.identity.portraitDataUrl
-      ? '<img src="' + state.identity.portraitDataUrl + '" alt="Ritratto PG" class="sidebar-portrait">'
+      ? '<img src="' + state.identity.portraitDataUrl + '" alt="Ritratto PG" class="sidebar-portrait" data-action="zoom-portrait" title="Clicca per ingrandire">'
       : '';
 
     var nameDisplay = state.identity.characterName || 'Nuovo Avventuriero';
@@ -253,12 +253,29 @@
       '<p style="font-size:0.73rem;color:var(--ink-muted);margin:0.5rem 0 0 0;">Bozza salvata automaticamente su questo dispositivo.</p>';
   }
 
+  function renderDistinctiveMarksBlock() {
+    var selected = Array.isArray(state.identity.distinctiveMarks) ? state.identity.distinctiveMarks : [];
+    var chips = FE.DATA.PORTRAIT_TRAIT_CHIPS.map(function (t) {
+      var active = selected.indexOf(t.id) !== -1 ? 'is-selected' : '';
+      return '<button type="button" class="trait-chip ' + active + '" data-toggle-mark="' + t.id + '">' + esc(t.label) + '</button>';
+    }).join('');
+
+    return (
+      '<div class="subcard">' +
+        '<div class="subcard-title"><span>Dettagli Personali &amp; Segni Particolari</span><span class="badge badge-gold">Usati anche per il Ritratto AI</span></div>' +
+        '<p style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:0.55rem;">Seleziona uno o più dettagli fisici distintivi (cicatrici, tatuaggi, accessori) o aggiungine altri a mano:</p>' +
+        '<div class="trait-chip-grid">' + chips + '</div>' +
+        '<div class="field"><label>Altri segni particolari (facoltativo)</label><input type="text" data-bind="identity.distinctiveMarksNote" value="' + esc(state.identity.distinctiveMarksNote) + '" placeholder="Es. Tatuaggio di un corvo sul collo, cicatrice sulla mano destra, anello d\'argento..."></div>' +
+      '</div>'
+    );
+  }
+
   function renderPortraitBlock() {
     var cfg = FE.STATE.getConfig();
     var hasImg = Boolean(state.identity.portraitDataUrl);
     var hasWorker = Boolean(FE.STATE.getWorkerBaseUrl());
     var aiNote = hasWorker
-      ? 'Puoi caricare un\'immagine dal tuo dispositivo oppure generarla con l\'AI in base a specie, classe e aspetto.'
+      ? 'Puoi caricare una tua immagine oppure generarla automaticamente con l\'AI in base a specie, classe, aspetto e dettagli scelti sopra.'
       : 'Carica un\'immagine dal tuo dispositivo (oppure attiva la generazione AI quando il Master pubblica il collegamento online).';
 
     return (
@@ -267,16 +284,18 @@
         '<div class="portrait-panel">' +
           '<div class="portrait-frame">' +
             (hasImg
-              ? '<img src="' + state.identity.portraitDataUrl + '" alt="Ritratto del personaggio">'
+              ? '<img src="' + state.identity.portraitDataUrl + '" alt="Ritratto del personaggio" data-action="zoom-portrait" title="Clicca per ingrandire">'
               : '<div class="portrait-placeholder">Nessun ritratto<br>ancora scelto</div>') +
           '</div>' +
           '<div style="flex:1 1 240px;">' +
-            '<p style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:0.6rem;">' + aiNote + '</p>' +
+            '<p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:0.75rem;">' + aiNote + '</p>' +
             '<div style="display:flex;flex-wrap:wrap;gap:0.45rem;">' +
               '<button type="button" class="btn btn-sm" data-action="pick-portrait">Carica tua immagine</button>' +
               (cfg.enableAiPortrait
                 ? '<button type="button" class="btn btn-gold btn-sm" data-action="generate-portrait" ' + (aiLoading ? 'disabled' : '') + '>' + (aiLoading ? 'Generazione AI in corso...' : 'Genera Ritratto AI') + '</button>'
                 : '') +
+              (hasImg ? '<button type="button" class="btn btn-sm" data-action="zoom-portrait">Ingrandisci</button>' : '') +
+              (hasImg ? '<button type="button" class="btn btn-sm" data-action="download-portrait">Scarica JPG</button>' : '') +
               (hasImg ? '<button type="button" class="btn btn-sm btn-danger-outline" data-action="clear-portrait">Rimuovi</button>' : '') +
             '</div>' +
           '</div>' +
@@ -324,8 +343,9 @@
           : '<div class="field"><label>Livello Iniziale</label><input type="text" value="Livello ' + esc(state.identity.level) + ' (impostato dal Master)" disabled></div>') +
         '<div class="field"><label>Carattere morale (Allineamento) ' + tip('Orientamento morale indicativo del personaggio: buono, neutrale o più egoista.') + '</label><select data-bind="identity.alignment">' + alignOpts + '</select></div>' +
         '<div class="field"><label>Idea in una frase</label><input type="text" data-bind="identity.concept" value="' + esc(state.identity.concept) + '" placeholder="Es. Ex esploratore curioso in cerca di avventura"></div>' +
-        '<div class="field field-full"><label>Aspetto fisico (usato anche per generare il ritratto AI)</label><textarea data-bind="identity.appearance" placeholder="Capelli, occhi, vestiti, cicatrici, arma o mantello che porta con sé...">' + esc(state.identity.appearance) + '</textarea></div>' +
+        '<div class="field field-full"><label>Aspetto fisico (corporatura, occhi, capelli, vestiti)</label><textarea data-bind="identity.appearance" placeholder="Capelli, occhi, vestiti, arma o mantello che porta con sé...">' + esc(state.identity.appearance) + '</textarea></div>' +
       '</div>' +
+      renderDistinctiveMarksBlock() +
       renderPortraitBlock() +
       '<div class="subcard">' +
         '<div class="subcard-title"><span>Scegli la Specie (Popolo)</span><span class="badge">D&amp;D 2024</span></div>' +
@@ -826,6 +846,9 @@
       ? '<img src="' + state.identity.portraitDataUrl + '" class="ps-portrait" alt="Ritratto">'
       : '';
 
+    var marks = FE.STATE.getDistinctiveMarksLabels(state.identity);
+    var marksHtml = marks.length ? '<p style="font-size:8.5pt;margin:0 0 4pt 0;"><strong>Segni particolari:</strong> ' + esc(marks.join(', ')) + '</p>' : '';
+
     el.innerHTML =
       '<div class="ps-header">' +
         '<div class="ps-header-left">' +
@@ -855,7 +878,7 @@
       '</div>' +
       '<div class="ps-grid-2">' +
         '<div class="ps-box"><h3>Privilegi &amp; Equipaggiamento</h3><p style="font-size:8.5pt;margin:0 0 4pt 0;"><strong>Privilegi:</strong> ' + esc(state.gear.features || '-') + '</p><p style="font-size:8.5pt;margin:0 0 4pt 0;"><strong>Inventario:</strong> ' + esc(state.gear.inventory || '-') + '</p>' + (c.spellcasting.enabled ? '<p style="font-size:8.5pt;margin:0;"><strong>Magia (' + c.spellcasting.castingAbility.toUpperCase() + '):</strong> CD ' + c.spellcasting.dc + ', Att ' + R.formatMod(c.spellcasting.attackBonus) + '. Trucchetti: ' + esc(state.magic.cantrips || '-') + '. Incantesimi: ' + esc(state.magic.spells || '-') + '</p>' : '') + '</div>' +
-        '<div class="ps-box"><h3>Storia &amp; Legami</h3><p style="font-size:8.5pt;margin:0 0 4pt 0;"><strong>Origini:</strong> ' + esc(state.story.origins || '-') + '</p><p style="font-size:8.5pt;margin:0;"><strong>Persone care / Legami:</strong> ' + esc(state.story.lovedOnes || state.story.bonds || '-') + '</p></div>' +
+        '<div class="ps-box"><h3>Storia &amp; Legami</h3>' + marksHtml + '<p style="font-size:8.5pt;margin:0 0 4pt 0;"><strong>Origini:</strong> ' + esc(state.story.origins || '-') + '</p><p style="font-size:8.5pt;margin:0;"><strong>Persone care / Legami:</strong> ' + esc(state.story.lovedOnes || state.story.bonds || '-') + '</p></div>' +
       '</div>';
   }
 
@@ -957,6 +980,40 @@
     }
   }
 
+  function openPortraitLightbox() {
+    if (!state.identity.portraitDataUrl) return;
+    closePortraitLightbox();
+    var overlay = document.createElement('div');
+    overlay.id = 'portrait-lightbox';
+    overlay.className = 'portrait-lightbox';
+    overlay.innerHTML =
+      '<div class="portrait-lightbox-card">' +
+        '<img src="' + state.identity.portraitDataUrl + '" alt="Ritratto ingrandito">' +
+        '<div style="display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-gold btn-sm" data-action="download-portrait">Scarica Ritratto (.jpg)</button>' +
+          '<button type="button" class="btn btn-sm" data-action="close-lightbox">Chiudi</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+  }
+
+  function closePortraitLightbox() {
+    var old = document.getElementById('portrait-lightbox');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function downloadPortraitImage() {
+    if (!state.identity.portraitDataUrl) return;
+    var nameSlug = (state.identity.characterName || state.identity.playerName || 'eroe')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'eroe';
+    var a = document.createElement('a');
+    a.href = state.identity.portraitDataUrl;
+    a.download = 'ritratto_' + nameSlug + '.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
   function handleGlobalClick(e) {
     var tipEl = e.target.closest('.help-tip');
     if (tipEl) {
@@ -965,8 +1022,33 @@
     }
     document.querySelectorAll('.help-tip.is-open').forEach(function (x) { x.classList.remove('is-open'); });
 
+    if (e.target.id === 'portrait-lightbox') {
+      closePortraitLightbox();
+      return;
+    }
+
+    var imgZoom = e.target.closest('img[data-action="zoom-portrait"]');
+    if (imgZoom) {
+      openPortraitLightbox();
+      return;
+    }
+
     var btn = e.target.closest('button');
     if (!btn) return;
+
+    if (btn.dataset.toggleMark) {
+      var markId = btn.dataset.toggleMark;
+      var marks = Array.isArray(state.identity.distinctiveMarks) ? state.identity.distinctiveMarks.slice() : [];
+      if (marks.indexOf(markId) !== -1) {
+        marks = marks.filter(function (x) { return x !== markId; });
+      } else {
+        marks.push(markId);
+      }
+      state.identity.distinctiveMarks = marks;
+      FE.STATE.saveDraft(state);
+      fullRender();
+      return;
+    }
 
     if (btn.dataset.pickMode) {
       state.ui.mode = btn.dataset.pickMode;
@@ -1149,6 +1231,12 @@
     } else if (action === 'pick-portrait') {
       var pInp = document.getElementById('portrait-file-input');
       if (pInp) pInp.click();
+    } else if (action === 'zoom-portrait') {
+      openPortraitLightbox();
+    } else if (action === 'close-lightbox') {
+      closePortraitLightbox();
+    } else if (action === 'download-portrait') {
+      downloadPortraitImage();
     } else if (action === 'clear-portrait') {
       state.identity.portraitDataUrl = '';
       FE.STATE.saveDraft(state);
@@ -1215,12 +1303,16 @@
     document.addEventListener('change', handleGlobalInput);
     document.addEventListener('click', handleGlobalClick);
 
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePortraitLightbox();
+    });
+
     var portraitInp = document.getElementById('portrait-file-input');
     if (portraitInp) {
       portraitInp.addEventListener('change', function (e) {
         var file = e.target.files && e.target.files[0];
         if (!file) return;
-        FE.STATE.compressImageFile(file, 512).then(function (dataUrl) {
+        FE.STATE.compressImageFile(file, 768).then(function (dataUrl) {
           state.identity.portraitDataUrl = dataUrl;
           FE.STATE.saveDraft(state);
           fullRender();

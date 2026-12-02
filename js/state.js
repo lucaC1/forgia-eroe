@@ -43,6 +43,8 @@
         speed: '9 m (30 ft)',
         alignment: 'Neutrale Buono',
         appearance: '',
+        distinctiveMarks: [],
+        distinctiveMarksNote: '',
         concept: '',
         portraitDataUrl: ''
       },
@@ -223,7 +225,7 @@
   }
 
   function compressImageFile(file, maxSize) {
-    var limit = maxSize || 512;
+    var limit = maxSize || 768;
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('Impossibile leggere il file immagine.')); };
@@ -247,12 +249,41 @@
           canvas.height = h;
           var ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
+  }
+
+  function getDistinctiveMarksLabels(identity) {
+    var ids = Array.isArray(identity.distinctiveMarks) ? identity.distinctiveMarks : [];
+    var labels = [];
+    ids.forEach(function (id) {
+      var found = FE.DATA.PORTRAIT_TRAIT_CHIPS.find(function (t) { return t.id === id; });
+      if (found) labels.push(found.label);
+    });
+    if (identity.distinctiveMarksNote && identity.distinctiveMarksNote.trim()) {
+      labels.push(identity.distinctiveMarksNote.trim());
+    }
+    return labels;
+  }
+
+  function buildAiAppearanceText(identity) {
+    var parts = [];
+    if (identity.appearance && identity.appearance.trim()) {
+      parts.push(identity.appearance.trim());
+    }
+    var ids = Array.isArray(identity.distinctiveMarks) ? identity.distinctiveMarks : [];
+    ids.forEach(function (id) {
+      var found = FE.DATA.PORTRAIT_TRAIT_CHIPS.find(function (t) { return t.id === id; });
+      if (found) parts.push(found.en);
+    });
+    if (identity.distinctiveMarksNote && identity.distinctiveMarksNote.trim()) {
+      parts.push('Distinctive personal marks: ' + identity.distinctiveMarksNote.trim());
+    }
+    return parts.join(', ');
   }
 
   function getWorkerBaseUrl() {
@@ -295,7 +326,7 @@
         className: c.classLabel,
         gender: state.identity.pronouns || '',
         age: state.identity.age || '',
-        appearance: state.identity.appearance || '',
+        appearance: buildAiAppearanceText(state.identity),
         concept: state.identity.concept || ''
       })
     }).then(function (resp) {
@@ -316,6 +347,10 @@
     lines.push('Giocatore: ' + (state.identity.playerName || '-') + ' | Livello ' + c.level + ' (PB ' + R.formatMod(c.proficiencyBonus) + ')');
     lines.push(c.speciesLabel + (state.identity.speciesLineage ? ' (' + state.identity.speciesLineage + ')' : '') + ' — ' + c.classLabel + (state.build.subclass && c.level >= 3 ? ' (' + state.build.subclass + ')' : ''));
     lines.push('Passato (Background): ' + c.backgroundLabel + ' | Talento: ' + c.originFeatLabel);
+    var marks = getDistinctiveMarksLabels(state.identity);
+    if (marks.length) {
+      lines.push('Segni particolari: ' + marks.join(', '));
+    }
     lines.push('PF Max: ' + c.maxHp + ' | CA: ' + c.ac + ' | Iniziativa: ' + R.formatMod(c.initiative) + ' | Perc. Passiva: ' + c.passivePerception);
     lines.push('');
     lines.push('Caratteristiche:');
@@ -353,6 +388,7 @@
     downloadJsonPackage: downloadJsonPackage,
     importJsonPackage: importJsonPackage,
     compressImageFile: compressImageFile,
+    getDistinctiveMarksLabels: getDistinctiveMarksLabels,
     submitToCloud: submitToCloud,
     generateAiPortrait: generateAiPortrait,
     buildPublicSummaryText: buildPublicSummaryText

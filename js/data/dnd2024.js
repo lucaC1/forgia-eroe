@@ -675,6 +675,21 @@
     ]
   };
 
+  var PORTRAIT_TRAIT_CHIPS = [
+    { id: 'scar_face', label: 'Cicatrice sul volto', en: 'visible scar across the face' },
+    { id: 'tattoos_runic', label: 'Tatuaggi runici / tribali', en: 'intricate runic and tribal tattoos' },
+    { id: 'eyepatch', label: 'Benda su un occhio', en: 'wearing a leather eyepatch' },
+    { id: 'heterochromia', label: 'Occhi di colore diverso', en: 'heterochromia eyes of two different colors' },
+    { id: 'freckles', label: 'Lentiggini', en: 'natural freckles on face' },
+    { id: 'braided_beard', label: 'Barba intrecciata', en: 'long braided beard' },
+    { id: 'white_hair', label: 'Capelli bianchi / argentei', en: 'striking silver white hair' },
+    { id: 'glasses_monocle', label: 'Occhiali / monocolo', en: 'wearing brass spectacles or monocle' },
+    { id: 'earrings', label: 'Orecchini o piercing', en: 'gold and silver earrings and piercings' },
+    { id: 'hooded_cloak', label: 'Cappuccio / mantello logoro', en: 'wearing a weathered hooded travel cloak' },
+    { id: 'amulet', label: 'Amuleto o medaglione', en: 'ornate ancient amulet around the neck' },
+    { id: 'scar_neck_hand', label: 'Cicatrice su collo o mano', en: 'visible battle scars on neck and hands' }
+  ];
+
   var ALIGNMENTS = [
     'Legale Buono', 'Neutrale Buono', 'Caotico Buono',
     'Legale Neutrale', 'Neutrale Puro', 'Caotico Neutrale',
@@ -697,6 +712,7 @@
     PACT_SLOTS: PACT_SLOTS,
     CALIBRATION_THEMES: CALIBRATION_THEMES,
     STORY_PROMPTS: STORY_PROMPTS,
+    PORTRAIT_TRAIT_CHIPS: PORTRAIT_TRAIT_CHIPS,
     ALIGNMENTS: ALIGNMENTS
   };
 })(window);
