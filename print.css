@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Forgia dell'Eroe — Stampa PDF (Sola Scheda PG Pubblica + Ritratto)
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  .app-header,
+  .stepper-bar,
+  .workspace-grid,
+  .welcome-wrap,
+  .toast,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+  }
+
+  .ps-header {
+    border-bottom: 2px solid #2c2016;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10pt;
+  }
+
+  .ps-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10pt;
+  }
+
+  .ps-portrait {
+    width: 74pt;
+    height: 74pt;
+    border-radius: 4pt;
+    border: 1px solid #8c7a5b;
+    object-fit: cover;
+  }
+
+  .ps-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18pt;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .ps-meta {
+    font-size: 9.5pt;
+    color: #444;
+  }
+
+  .ps-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10pt;
+    margin-bottom: 10pt;
+  }
+
+  .ps-abilities {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  .ps-box {
+    border: 1px solid #8c7a5b;
+    border-radius: 4pt;
+    padding: 6pt 8pt;
+    break-inside: avoid;
+  }
+
+  .ps-box h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 10pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #cbb68c;
+    padding-bottom: 2pt;
+    margin: 0 0 5pt 0;
+  }
+
+  .ps-ab-cell {
+    border: 1px solid #8c7a5b;
+    border-radius: 4pt;
+    padding: 5pt 3pt;
+    text-align: center;
+  }
+
+  .ps-ab-mod {
+    font-size: 14pt;
+    font-weight: 700;
+  }
+
+  .ps-stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  .ps-list-compact {
+    margin: 0;
+    padding-left: 14pt;
+    font-size: 9pt;
+  }
+
+  .ps-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+
+  .ps-table th,
+  .ps-table td {
+    border-bottom: 1px solid #ddd;
+    padding: 2.5pt 4pt;
+    text-align: left;
+  }
+}
