@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgia dell'Eroe — Creazione Personaggio D&amp;D 5e (2024)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-crest">5e</div>
+        <div>
+          <div class="brand-title">Forgia dell'Eroe</div>
+          <div class="brand-subtitle">Creazione Guidata Personaggio — D&amp;D 5e (2024)</div>
+        </div>
+      </div>
+      <div class="header-actions" id="header-actions">
+        <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;">
+        <input type="file" id="portrait-file-input" accept="image/*" style="display:none;">
+        <span id="mode-indicator" class="badge badge-gold" style="display:none;"></span>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="btn-change-mode" data-action="change-mode" style="display:none;">Cambia Modalità</button>
+        <button type="button" class="btn btn-ghost-light btn-sm" data-action="trigger-import">Carica Bozza (.json)</button>
+        <button type="button" class="btn btn-ghost-light btn-sm" data-action="reset-all">Nuova Scheda</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="welcome-screen" class="welcome-wrap" style="display:none;"></section>
+
+    <div id="wizard-shell" style="display:none;">
+      <nav id="stepper-bar" class="stepper-bar" aria-label="Passi di creazione"></nav>
+      <div class="workspace-grid">
+        <section class="parchment-panel" id="wizard-content" aria-live="polite"></section>
+        <aside class="parchment-panel sidebar-sticky" id="summary-card"></aside>
+      </div>
+    </div>
+
+    <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+  </main>
+
+  <div id="app-toast" class="toast" role="status"></div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/data/dnd2024.js"></script>
+  <script defer src="js/rules.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
