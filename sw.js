@@ -1,10 +1,12 @@
 /* Service Worker — Forgia dell'Eroe (Network-First per aggiornamenti immediati) */
-const CACHE_NAME = 'forgia-eroe-v030';
+const CACHE_NAME = 'forgia-eroe-v031';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
+  './apple-touch-icon.png',
+  './icon-512.png',
   './css/theme.css',
   './css/components.css',
   './css/print.css',
