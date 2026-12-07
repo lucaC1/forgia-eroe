@@ -10,6 +10,7 @@
   var toastTimer = null;
   var aiLoading = false;
   var cloudSending = false;
+  var mobileSummaryOpen = false;
 
   var MODE_META = {
     guided: {
@@ -192,12 +193,64 @@
         '</button>'
       );
     }).join('');
+    var activeBtn = el.querySelector('.step-pill.is-active');
+    if (activeBtn && activeBtn.scrollIntoView && global.innerWidth <= 768) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
+  function renderMobileSummaryBar(c) {
+    var bar = document.getElementById('mobile-summary-bar');
+    if (!bar) return;
+    var R = FE.RULES;
+    var nameDisplay = state.identity.characterName || 'Nuovo Eroe';
+    var thumb = state.identity.portraitDataUrl
+      ? '<img src="' + state.identity.portraitDataUrl + '" alt="Ritratto" class="mobile-summary-thumb" data-action="zoom-portrait">'
+      : '';
+    var hasWorker = Boolean(FE.STATE.getWorkerBaseUrl());
+
+    var drawerHtml = '';
+    if (mobileSummaryOpen) {
+      var abGrid = FE.DATA.ABILITIES.map(function (ab) {
+        return '<div class="summary-mini-ab"><span>' + ab.abbr + '</span><strong>' + c.scores[ab.id] + ' (' + R.formatMod(c.mods[ab.id]) + ')</strong></div>';
+      }).join('');
+      drawerHtml =
+        '<div class="mobile-summary-drawer">' +
+          '<div class="summary-mini-abilities">' + abGrid + '</div>' +
+          '<div class="summary-list" style="margin-bottom:0.65rem;">' +
+            '<div><strong>' + esc(c.speciesLabel) + ' • ' + esc(c.classLabel) + ' Liv. ' + c.level + '</strong> (' + esc(c.backgroundLabel) + ')</div>' +
+            '<div><strong>Percezione Passiva:</strong> ' + c.passivePerception + ' • <strong>PB:</strong> ' + R.formatMod(c.proficiencyBonus) + '</div>' +
+            (c.attacks.length ? '<div><strong>Arma:</strong> ' + esc(c.attacks[0].name) + ' (' + R.formatMod(c.attacks[0].attackBonus) + ', ' + esc(c.attacks[0].damageDisplay) + ')</div>' : '') +
+            (c.spellcasting.enabled ? '<div><strong>Magia:</strong> CD ' + c.spellcasting.dc + ' / Att. ' + R.formatMod(c.spellcasting.attackBonus) + '</div>' : '') +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:0.4rem;">' +
+            (hasWorker
+              ? '<button type="button" class="btn btn-primary btn-sm" data-action="submit-cloud" ' + (cloudSending ? 'disabled' : '') + '>' + (cloudSending ? 'Invio...' : 'Invia al Master') + '</button>'
+              : '<button type="button" class="btn btn-primary btn-sm" data-action="export-json">Scarica .json</button>') +
+            '<button type="button" class="btn btn-sm" data-action="print-pdf">PDF Scheda</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    bar.innerHTML =
+      '<div class="mobile-summary-strip">' +
+        '<div class="mobile-summary-id">' +
+          thumb +
+          '<div style="min-width:0;">' +
+            '<div class="mobile-summary-name">' + esc(nameDisplay) + '</div>' +
+            '<div class="mobile-summary-kpis">PF ' + c.maxHp + ' • CA ' + c.ac + ' • Iniz ' + R.formatMod(c.initiative) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-gold btn-sm" style="min-height:34px;padding:0.25rem 0.65rem;" data-action="toggle-mobile-summary">' + (mobileSummaryOpen ? 'Chiudi ▴' : 'Scheda ▾') + '</button>' +
+      '</div>' +
+      drawerHtml;
   }
 
   function renderSummary() {
     var el = document.getElementById('summary-card');
-    if (!el) return;
     var c = FE.RULES.computeCharacter(state);
+    renderMobileSummaryBar(c);
+    if (!el) return;
     var R = FE.RULES;
 
     var abHtml = FE.DATA.ABILITIES.map(function (ab) {
@@ -1185,7 +1238,10 @@
     var action = btn.dataset.action;
     if (!action) return;
 
-    if (action === 'change-mode') {
+    if (action === 'toggle-mobile-summary') {
+      mobileSummaryOpen = !mobileSummaryOpen;
+      renderMobileSummaryBar(FE.RULES.computeCharacter(state));
+    } else if (action === 'change-mode') {
       state.ui.mode = null;
       FE.STATE.saveDraft(state);
       fullRender();
@@ -1342,6 +1398,10 @@
         };
         reader.readAsText(file);
       });
+    }
+
+    if ('serviceWorker' in navigator && (global.location.protocol === 'https:' || global.location.hostname === 'localhost' || global.location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
   }
 
