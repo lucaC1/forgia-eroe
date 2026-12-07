@@ -49,6 +49,7 @@ body {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4 {
@@ -203,9 +204,24 @@ a {
 
 @media (max-width: 640px) {
   .app-header {
-    padding: 0.85rem 1rem;
+    padding: 0.7rem 0.85rem;
+  }
+  .brand-crest {
+    width: 36px;
+    height: 36px;
+    font-size: 0.98rem;
+  }
+  .brand-title {
+    font-size: 1.12rem;
+  }
+  .brand-subtitle {
+    font-size: 0.76rem;
+  }
+  .app-shell {
+    margin: 0.75rem auto 0 auto;
+    padding: 0 0.6rem 5.8rem 0.6rem;
   }
   .parchment-panel {
-    padding: 1.1rem;
+    padding: 0.95rem 0.85rem;
   }
 }
