@@ -2,7 +2,14 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#241911">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Forgia Eroe">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <title>Forgia dell'Eroe — Creazione Personaggio D&amp;D 5e (2024)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +43,7 @@
     <section id="welcome-screen" class="welcome-wrap" style="display:none;"></section>
 
     <div id="wizard-shell" style="display:none;">
+      <div id="mobile-summary-bar" class="mobile-summary-bar"></div>
       <nav id="stepper-bar" class="stepper-bar" aria-label="Passi di creazione"></nav>
       <div class="workspace-grid">
         <section class="parchment-panel" id="wizard-content" aria-live="polite"></section>

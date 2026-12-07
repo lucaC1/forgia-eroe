@@ -1,0 +1,20 @@
+{
+  "name": "Forgia dell'Eroe — D&D 5e",
+  "short_name": "Forgia Eroe",
+  "description": "Creazione guidata del personaggio D&D 5e (Edizione 2024)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#241911",
+  "theme_color": "#241911",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
